@@ -1,24 +1,660 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitSpace — Shared Living, Simplified</title>
+  <title>SplitSpace — Shared Living, Reimagined</title>
+  <meta name="description" content="Precision expense splitting, automated recurring bills, chores, bazar list, and real-time roommate chat in one ad-free Android app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; background: #071B3A; color: #F8FAFC; margin: 0; padding: 40px 20px; text-align: center; }
-    .card { max-width: 640px; margin: 0 auto; background: #0D1F40; padding: 36px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
-    h1 { color: #FFFFFF; margin-bottom: 10px; }
-    p { color: #CBD5E1; line-height: 1.6; }
-    a { display: inline-block; margin: 10px 8px; padding: 10px 18px; border-radius: 10px; background: #2563EB; color: #FFF; text-decoration: none; font-weight: 600; }
+    :root {
+      --bg: #030712;
+      --card: rgba(12, 19, 36, 0.74);
+      --border: rgba(255, 255, 255, 0.09);
+      --blue: #2563EB;
+      --emerald: #10B981;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.bn-mode { font-family: 'Anek Bangla', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
+
+    #orbitalBg { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+    .aura {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(60% 45% at 50% 0%, rgba(37, 99, 235, 0.25), transparent 70%),
+        radial-gradient(40% 35% at 85% 25%, rgba(79, 70, 229, 0.16), transparent 70%),
+        radial-gradient(45% 40% at 15% 80%, rgba(16, 185, 129, 0.08), transparent 70%);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+
+    /* Header */
+    header { position: sticky; top: 16px; z-index: 100; padding: 0 20px; }
+    .nav-bar {
+      max-width: 1140px; margin: 0 auto;
+      background: rgba(8, 13, 28, 0.76); backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.3px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #0F295C, #2563EB);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 6px 20px rgba(37,99,235,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+    .nav-links { display: flex; gap: 26px; font-size: 13.5px; font-weight: 500; }
+    .nav-links a { color: #94A3B8; text-decoration: none; transition: 0.2s; }
+    .nav-links a:hover { color: #fff; }
+    @media (max-width: 780px) { .nav-links { display: none; } }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-switch { display: flex; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
+    .lang-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; cursor: pointer; transition: 0.2s; }
+    .lang-btn.active { background: #fff; color: #030712; }
+    .btn-sm {
+      background: linear-gradient(180deg, #3B82F6, #2563EB); color: #fff; text-decoration: none;
+      font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 6px 18px rgba(37,99,235,0.4); transition: 0.2s;
+    }
+    .btn-sm:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    /* Hero Typography & Layout */
+    .hero { padding: 66px 0 76px; display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 48px; align-items: center; }
+    @media (max-width: 940px) { .hero { grid-template-columns: 1fr; text-align: center; padding: 42px 0 54px; } }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px; font-weight: 600; color: #93C5FD; margin-bottom: 20px; backdrop-filter: blur(10px);
+    }
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; display: block; }
+    h1 {
+      font-family: 'Outfit', 'Anek Bangla', sans-serif;
+      font-size: clamp(34px, 4.9vw, 58px); font-weight: 800; line-height: 1.1; letter-spacing: -1.3px;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #FFFFFF 38%, #93C5FD 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    body.bn-mode h1 {
+      font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif;
+      letter-spacing: -0.2px; line-height: 1.24; font-weight: 700;
+    }
+    .hero-p { font-size: 17px; color: #94A3B8; max-width: 530px; margin-bottom: 30px; }
+    body.bn-mode .hero-p { font-size: 17.5px; line-height: 1.72; }
+    @media (max-width: 940px) { .hero-p { margin: 0 auto 30px; } }
+
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    @media (max-width: 940px) { .hero-btns { justify-content: center; } }
+    .btn-hero {
+      background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%); color: #fff; text-decoration: none;
+      padding: 15px 28px; border-radius: 14px; font-weight: 700; font-size: 15px;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 20px 44px -10px rgba(37, 99, 235, 0.7), inset 0 1px 1px rgba(255,255,255,0.45);
+      display: inline-flex; align-items: center; gap: 10px; transition: 0.25s;
+    }
+    .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -8px rgba(37,99,235,0.85); }
+    .btn-sec {
+      background: rgba(255,255,255,0.04); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.14);
+      padding: 15px 22px; border-radius: 14px; font-weight: 600; font-size: 14.5px; text-decoration: none; transition: 0.25s;
+    }
+    .btn-sec:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.25); }
+
+    .metrics { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 36px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+    @media (max-width: 940px) { .metrics { justify-content: center; } }
+    .m-item strong { display: block; font-family: 'Outfit', sans-serif; font-size: 21px; color: #fff; }
+    .m-item span { font-size: 12.5px; color: var(--muted); }
+
+    /* 3D Hardware Stage */
+    .stage-3d { position: relative; perspective: 1400px; height: 520px; display: grid; place-items: center; }
+    .stage-glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(37,99,235,0.42), rgba(79,70,229,0.14) 55%, transparent 72%); filter: blur(36px); pointer-events: none; }
+    .rig { position: relative; transform-style: preserve-3d; transform: rotateY(-14deg) rotateX(6deg); transition: transform 0.25s ease-out; }
+    .device {
+      width: 288px; border-radius: 44px; padding: 11px;
+      background: linear-gradient(155deg, #334155 0%, #0F172A 45%, #020617 100%);
+      box-shadow: -24px 36px 70px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.16), inset 0 1px 2px rgba(255,255,255,0.35);
+      transform: translateZ(20px);
+    }
+    .screen { background: #060C1A; border-radius: 34px; padding: 14px 13px 16px; border: 1px solid rgba(255,255,255,0.06); overflow: hidden; }
+    .island { width: 84px; height: 22px; background: #000; border-radius: 99px; margin: 0 auto 14px; }
+    .ui-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 11px; font-weight: 700; }
+    .ui-hero { background: linear-gradient(145deg, #09204A, #16449C); border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 14px; box-shadow: 0 14px 28px rgba(0,0,0,0.35); }
+    .ui-hero small { font-size: 9.5px; letter-spacing: 1px; color: #93C5FD; font-weight: 700; }
+    .ui-hero .amt { font-family: 'Outfit', sans-serif; font-size: 30px; font-weight: 800; color: #fff; margin: 3px 0 10px; }
+    .ui-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ui-box { background: rgba(3,7,18,0.45); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px; font-size: 10px; }
+    .ui-box b { display: block; font-size: 13px; color: #fff; margin-top: 2px; }
+
+    .ui-avatars { display: flex; gap: 6px; margin: 12px 0; }
+    .ui-av { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 7px 3px; text-align: center; font-size: 9.5px; }
+    .av-img-ring { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 4px; overflow: hidden; border: 2px solid #10B981; background: #1E293B; display: grid; place-items: center; }
+    .av-img-ring.warn { border-color: #F59E0B; }
+    .ui-av .av-name { display: block; color: #CBD5E1; font-size: 9px; font-weight: 600; margin-bottom: 1px; }
+    .ui-list { display: flex; flex-direction: column; gap: 7px; }
+    .ui-row { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 13px; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+
+    .layer-card {
+      position: absolute; background: rgba(11, 19, 38, 0.86); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 18px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+      padding: 12px 15px; pointer-events: none;
+    }
+    .lc-chat { top: 44px; left: -58px; width: 205px; transform: translateZ(65px); }
+    .lc-pay { bottom: 64px; right: -56px; width: 195px; transform: translateZ(80px); background: linear-gradient(135deg, rgba(226,19,110,0.92), rgba(158,10,75,0.94)); border-color: rgba(255,255,255,0.28); }
+    .lc-cron { bottom: 10px; left: -34px; transform: translateZ(50px); font-size: 11.5px; display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 640px) { .lc-chat, .lc-pay, .lc-cron { display: none; } .stage-3d { height: auto; } }
+
+    /* Section Headings */
+    .sec-head { text-align: center; margin: 76px 0 42px; }
+    .sec-head span { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #60A5FA; display: block; margin-bottom: 10px; }
+    .sec-head h2 { font-family: 'Outfit', 'Anek Bangla', sans-serif; font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -0.7px; margin-bottom: 12px; }
+    body.bn-mode .sec-head h2 { font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif; letter-spacing: 0; line-height: 1.28; }
+    .sec-head p { color: var(--muted); max-width: 580px; margin: 0 auto; font-size: 15.5px; }
+
+    /* Bento Grid */
+    .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .card {
+      grid-column: span 4; position: relative; border-radius: 24px; padding: 26px;
+      background: var(--card); border: 1px solid var(--border); overflow: hidden; backdrop-filter: blur(18px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card.wide { grid-column: span 6; }
+    .card.full { grid-column: span 12; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
+    @media (max-width: 920px) { .card, .card.wide { grid-column: span 6; } .card.full { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .card, .card.wide, .card.full { grid-column: span 12; } }
+
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(59,130,246,0.16), transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(96, 165, 250, 0.38); }
+    .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .svg-box { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(37,99,235,0.16); border: 1px solid rgba(96,165,250,0.3); color: #60A5FA; flex-shrink: 0; }
+    .card h3 { font-size: 18px; font-weight: 700; color: #fff; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .card.full p { margin-bottom: 0; }
+    .micro-ui { background: rgba(3, 7, 18, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; font-size: 12px; }
+    .bar-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563EB, #38BDF8); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mini-badge { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 6px 11px; border-radius: 99px; font-size: 11.5px; color: #CBD5E1; font-weight: 600; }
+
+    .wallet-stack { position: relative; height: 112px; display: flex; align-items: center; justify-content: center; }
+    .w-mini { position: absolute; width: 175px; height: 92px; border-radius: 14px; padding: 12px; color: #fff; font-weight: 700; font-size: 12px; box-shadow: 0 12px 24px rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); transition: 0.3s ease; }
+    .w-1 { background: linear-gradient(135deg, #1E3A8A, #2563EB); transform: translateX(-28px) rotate(-6deg); z-index: 1; }
+    .w-2 { background: linear-gradient(135deg, #F25C05, #C82303); transform: translateX(28px) rotate(6deg); z-index: 2; }
+    .w-3 { background: linear-gradient(135deg, #E2136E, #9E0A4B); transform: translateY(-4px); z-index: 3; }
+    .card:hover .w-1 { transform: translateX(-52px) rotate(-10deg); }
+    .card:hover .w-2 { transform: translateX(52px) rotate(10deg); }
+    .card:hover .w-3 { transform: translateY(-10px) scale(1.04); }
+
+    /* Live Usage / Promo Ads Showcase Section */
+    .promo-banner {
+      margin-top: 76px; border-radius: 28px; overflow: hidden; position: relative;
+      background: linear-gradient(135deg, #07142E 0%, #0D2350 55%, #163C8C 100%);
+      border: 1px solid rgba(96, 165, 250, 0.28); padding: 36px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.45);
+    }
+    @media (max-width: 720px) { .promo-banner { padding: 24px 18px; } }
+    .promo-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 28px; }
+    .promo-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.4); color: #6EE7B7; font-size: 11.5px; font-weight: 700; margin-bottom: 10px; }
+    .promo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .promo-grid { grid-template-columns: 1fr; } }
+    .user-story {
+      background: rgba(4, 9, 22, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 20px; transition: 0.25s;
+    }
+    .user-story:hover { transform: translateY(-4px); border-color: rgba(96,165,250,0.45); }
+    .us-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .us-av { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; border: 2px solid #3B82F6; flex-shrink: 0; }
+    .us-meta strong { display: block; font-size: 14px; color: #fff; }
+    .us-meta span { font-size: 11.5px; color: #93C5FD; }
+    .us-quote { font-size: 13px; color: #CBD5E1; margin-bottom: 14px; }
+    .us-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #6EE7B7; background: rgba(16,185,129,0.12); padding: 5px 10px; border-radius: 99px; }
+
+    /* Install Panel */
+    .install-panel {
+      margin-top: 64px; border-radius: 26px; padding: 34px;
+      background: linear-gradient(135deg, rgba(15, 29, 64, 0.85), rgba(6, 12, 26, 0.92));
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; align-items: center;
+    }
+    @media (max-width: 820px) { .install-panel { grid-template-columns: 1fr; padding: 24px; } }
+    .step-list { display: flex; flex-direction: column; gap: 12px; }
+    .step-row { display: flex; gap: 14px; align-items: flex-start; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); padding: 14px; border-radius: 16px; }
+    .step-num { width: 28px; height: 28px; border-radius: 8px; background: var(--blue); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+
+    /* Footer */
+    footer {
+      margin-top: 76px; padding: 28px 0 46px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      color: var(--muted); font-size: 13px;
+    }
+    .f-links { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; }
+    .f-links a { color: #93C5FD; text-decoration: none; font-weight: 500; transition: 0.2s; }
+    .f-links a:hover { color: #fff; text-decoration: underline; }
+    .support-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px;
+      background: rgba(37,99,235,0.14); border: 1px solid rgba(96,165,250,0.3); color: #93C5FD !important;
+    }
+    .support-pill:hover { background: rgba(37,99,235,0.28); text-decoration: none !important; }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>SplitSpace</h1>
-    <p>Shared Living, Simplified. Track roommate expenses, split bills fairly, manage chores, share shopping lists, and stay connected with your household.</p>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
-    <p style="margin-top:24px;font-size:14px;">Support: jahedulislamx1@gmail.com</p>
-  </div>
+<body class="bn-mode">
+  <canvas id="orbitalBg"></canvas>
+  <div class="aura"></div>
+
+  <header>
+    <div class="nav-bar">
+      <a href="#" class="brand">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+            <ellipse cx="50" cy="50" rx="42" ry="17" transform="rotate(-24 50 50)" stroke="#fff" stroke-width="8"/>
+            <path d="M50 22 A24 24 0 0 1 73 46 L56 46 A8 8 0 1 0 40 46 L26 46 A24 24 0 0 1 50 22Z" fill="#fff"/>
+            <path d="M50 78 A24 24 0 0 1 27 54 L44 54 A8 8 0 1 0 60 54 L74 54 A24 24 0 0 1 50 78Z" fill="#fff"/>
+          </svg>
+        </span>
+        SplitSpace
+      </a>
+      <div class="nav-links">
+        <a href="#features" data-t="navFeat">ফিচারসমূহ</a>
+        <a href="#showcase" data-t="navLive">ব্যবহারের দৃশ্য</a>
+        <a href="#install" data-t="navInst">ইনস্টল গাইড</a>
+      </div>
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <button class="lang-btn active" id="btn-bn" onclick="setLang('bn')">বাংলা</button>
+          <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <a href="#download" class="btn-sm" data-t="navDl">ডাউনলোড</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" id="download">
+      <div>
+        <div class="eyebrow"><i></i> <span data-t="badge">SPLITSPACE ANDROID v1.0 • সম্পূর্ণ ফ্রি ও বিজ্ঞাপনমুক্ত</span></div>
+        <h1 data-t="heroH1">মেস ও ফ্ল্যাটের সব হিসাব ও চ্যাট—এক স্মার্ট স্পেসে।</h1>
+        <p class="hero-p" data-t="heroP">নিখুঁত খরচ ভাগ, অটোমেটিক মাসিক বাসা ভাড়া-ওয়াইফাই বিল, কাজের রুটিন, গ্লোবাল @username চ্যাট ও ফোন অফ থাকলেও সার্ভার-শিডিউলড মেসেজ—সব এখন এক অ্যাপে।</p>
+        <div class="hero-btns">
+          <a href="https://drive.google.com/file/d/1T4uljMSuY62oVV-SBohw0kFWQYJb8zEl/view?usp=drivesdk" target="_blank" class="btn-hero">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-t="ctaMain">অ্যান্ড্রয়েড APK ডাউনলোড করুন</span>
+          </a>
+          <a href="#install" class="btn-sec" data-t="ctaSec">কিভাবে ইনস্টল করবেন?</a>
+        </div>
+        <div class="metrics">
+          <div class="m-item"><strong>5 Languages</strong><span data-t="m1">EN, বাংলা, ES, FR, AR (RTL)</span></div>
+          <div class="m-item"><strong>100% Free</strong><span data-t="m2">কোনো বিজ্ঞাপন নেই</span></div>
+          <div class="m-item"><strong>Auto Sync</strong><span data-t="m3">অটো বিল ও শিডিউলড চ্যাট</span></div>
+        </div>
+      </div>
+
+      <!-- 3D Hardware & Floating Layers -->
+      <div class="stage-3d" id="stage3d">
+        <div class="stage-glow"></div>
+        <div class="rig" id="rig3d">
+          <div class="device">
+            <div class="screen">
+              <div class="island"></div>
+              <div class="ui-top">
+                <span style="color:#fff;">Flat 4B ▾</span>
+                <span style="color:#60A5FA;">@jahed</span>
+              </div>
+              <div class="ui-hero">
+                <small>NET BALANCE</small>
+                <div class="amt">+৳2,250</div>
+                <div class="ui-split">
+                  <div class="ui-box" style="color:#6EE7B7;">You are owed<b>৳2,850</b></div>
+                  <div class="ui-box" style="color:#FCA5A5;">You owe<b>৳600</b></div>
+                </div>
+              </div>
+
+              <!-- 4 Portrait Avatars -->
+              <div class="ui-avatars">
+                <div class="ui-av">
+                  <div class="av-img-ring">
+                    <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" fill="#1E3A8A"/><circle cx="20" cy="15" r="7" fill="#FDBA74"/><path d="M12 13c1-6 15-6 16 0-2-3-14-3-16 0z" fill="#0F172A"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#3B82F6"/></svg>
+                  </div>
+                  <span class="av-name">Jahed</span><small style="color:#6EE7B7">+৳2,250</small>
+                </div>
+                <div class="ui-av">
+                  <div class="av-img-ring warn">
+                    <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" fill="#0F766E"/><circle cx="20" cy="15" r="7" fill="#FED7AA"/><path d="M13 12c2-5 13-5 14 1-3-2-11-2-14-1z" fill="#1E293B"/><rect x="14" y="13" width="5" height="3" rx="1" stroke="#0F172A" stroke-width="1" fill="none"/><rect x="21" y="13" width="5" height="3" rx="1" stroke="#0F172A" stroke-width="1" fill="none"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#14B8A6"/></svg>
+                  </div>
+                  <span class="av-name">Sakib</span><small style="color:#FCA5A5">-৳750</small>
+                </div>
+                <div class="ui-av">
+                  <div class="av-img-ring warn">
+                    <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" fill="#4C1D95"/><circle cx="20" cy="15" r="7" fill="#FDBA74"/><path d="M12 14c0-7 16-7 16 0-3-4-13-4-16 0z" fill="#090D16"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#8B5CF6"/></svg>
+                  </div>
+                  <span class="av-name">Yousuf</span><small style="color:#FCA5A5">-৳750</small>
+                </div>
+                <div class="ui-av">
+                  <div class="av-img-ring">
+                    <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" fill="#881337"/><circle cx="20" cy="15" r="7" fill="#FED7AA"/><path d="M13 13c2-5 12-5 14 0-2-2-12-2-14 0z" fill="#1F2937"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#F43F5E"/></svg>
+                  </div>
+                  <span class="av-name">Ahmed</span><small style="color:#94A3B8">Settled</small>
+                </div>
+              </div>
+
+              <div class="ui-list">
+                <div class="ui-row"><span>Flat Rent • Auto</span><span style="color:#60A5FA;font-weight:700;">৳12,000</span></div>
+                <div class="ui-row"><span>Fiber Wi-Fi • Split</span><span style="color:#10B981;font-weight:700;">Paid ✓✓</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer-card lc-chat">
+            <div style="font-size:10px;color:#60A5FA;font-weight:700;margin-bottom:4px;">SCHEDULED • ASIA/DHAKA</div>
+            <div style="font-size:12px;color:#fff;font-weight:600;">"Rent due tomorrow!"</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:3px;">Delivers even if phone is off</div>
+          </div>
+
+          <div class="layer-card lc-pay">
+            <div style="font-size:10px;opacity:0.85;letter-spacing:0.6px;">BKASH PERSONAL</div>
+            <div style="font-size:15px;font-weight:800;letter-spacing:0.5px;margin-top:3px;">017XX - XXXXXX</div>
+            <div style="font-size:10px;margin-top:4px;opacity:0.9;">1-Tap Copy in Settle Up</div>
+          </div>
+
+          <div class="layer-card lc-cron">
+            <span style="width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;"></span>
+            <span>Synced Real-Time</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Features -->
+    <div class="sec-head" id="features">
+      <span data-t="bentoTag">রুমমেট ও পরিবারের জন্য ডিজাইন করা</span>
+      <h2 data-t="bentoH2">প্রতিটি ফিচারের পেছনে বাস্তব সমাধান</h2>
+      <p data-t="bentoP">সাধারণ হিসাবের অ্যাপ নয়—টাকা, কাজ, পেআউট এবং রুমমেট চ্যাটের পূর্ণাঙ্গ সিস্টেম।</p>
+    </div>
+
+    <section class="bento-grid">
+      <div class="card wide">
+        <div class="card-top">
+          <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <h3 data-t="c1t">ইন্টিজার-নির্ভুল খরচ ভাগ ও সেটেলমেন্ট</h3>
+        </div>
+        <p data-t="c1d">Equal, Custom বা Percentage (%) ভাগ—আংশিক পরিশোধ এবং ভুল সেটেলমেন্ট রিভার্স করার সুবিধাসহ।</p>
+        <div class="micro-ui">
+          <div style="display:flex;justify-content:space-between;color:#E2E8F0;font-weight:600;"><span>Grocery &amp; Bazar • ৳2,400</span><span style="color:#60A5FA;">4-Way Equal</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:75%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;color:#94A3B8;font-size:11px;"><span>Each Share: ৳600</span><span style="color:#10B981;">Zero Rounding Error</span></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-top">
+          <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+          <h3 data-t="c2t">দেশভিত্তিক ৩ডি পেআউট কার্ড</h3>
+        </div>
+        <p data-t="c2d">দেশ সিলেক্ট করলেই bKash, Nagad, Rocket, UPI, Zelle, PayPal বা ব্যাংক অ্যাকাউন্ট কার্ড অটো সেট হয়।</p>
+        <div class="wallet-stack">
+          <div class="w-mini w-1">PayPal / Bank<br><small style="opacity:.8">Global Transfer</small></div>
+          <div class="w-mini w-2">Nagad<br><small style="opacity:.8">018XX-XXXXXX</small></div>
+          <div class="w-mini w-3">bKash Personal<br><small style="opacity:.9">017XX-XXXXXX • Tap Copy</small></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+          <h3 data-t="c3t">অটো রিকারিং ও রিমাইন্ডার</h3>
+        </div>
+        <p data-t="c3d">বাসা ভাড়া বা ওয়াইফাই বিল একবার সেট করলে প্রতি মাসে সার্ভার থেকে অটো যোগ হয় ও Quiet Hours মেনে তাগাদা দেয়।</p>
+        <div class="micro-ui">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Monthly Rent</span><span style="color:#10B981;">Active</span></div>
+          <div style="display:flex;justify-content:space-between;color:#94A3B8;font-size:11px;"><span>Every 1st • Quiet: 10PM-8AM</span><span>৳12,000</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3 data-t="c4t">গ্লোবাল চ্যাট ও শিডিউলড</h3>
+        </div>
+        <p data-t="c4d">@username সার্চ, ৫০+ ইমোজি, পিন, বিলের কার্ড, নোটিফিকেশন এবং ফোন বন্ধ থাকলেও শিডিউলড মেসেজ।</p>
+        <div class="micro-ui">
+          <div style="background:#2563EB;color:#fff;padding:6px 10px;border-radius:10px;display:inline-block;margin-bottom:6px;">Wifi Paid • ৳550 ✓✓</div>
+          <div style="color:#93C5FD;font-size:11px;">Scheduled: 8:00 PM (Server Cron)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+          <h3 data-t="c5t">PDF রিপোর্ট ও অ্যানালিটিক্স</h3>
+        </div>
+        <p data-t="c5d">সাপ্তাহিক, মাসিক ও বাৎসরিক ক্যাশফ্লো চার্ট, ফেয়ারনেস মিটার ও ব্র্যান্ডেড PDF/CSV এক্সপোর্ট।</p>
+        <div class="micro-ui">
+          <svg viewBox="0 0 220 56" width="100%" height="56" fill="none">
+            <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B82F6" stop-opacity="0.45"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 44 C35 38, 60 18, 95 26 C130 34, 165 8, 220 14 L220 56 L0 56 Z" fill="url(#cg)"/>
+            <path d="M0 44 C35 38, 60 18, 95 26 C130 34, 165 8, 220 14" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Full-width Bento Card 6: Chores, Bazar, Admin & Security -->
+      <div class="card full">
+        <div>
+          <div class="card-top">
+            <div class="svg-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h3 data-t="c6t">কাজের রুটিন, বাজার লিস্ট, অ্যাডমিন কন্ট্রোল ও নিরাপত্তা</h3>
+          </div>
+          <p data-t="c6d">স্বয়ংক্রিয় কাজের পালা, ১-ক্লিকে বাজার থেকে খরচ, গ্রুপ অ্যাডমিন-কিক-ব্যান কন্ট্রোল, ৪-অঙ্কের পিন লক, ৫টি ভাষা ও ডার্ক/লাইট থিম।</p>
+        </div>
+        <div class="pill-row">
+          <span class="mini-badge" data-t="pb1">✓ অটো টাস্ক রোটেশন</span>
+          <span class="mini-badge" data-t="pb2">✓ বাজার → খরচ কনভার্ট</span>
+          <span class="mini-badge" data-t="pb3">✓ Group Admin &amp; Ban</span>
+          <span class="mini-badge" data-t="pb4">✓ 4-Digit App PIN Lock</span>
+          <span class="mini-badge" data-t="pb5">✓ EN / বাংলা / ES / FR / AR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Usage / Promo Showcase Banner -->
+    <section class="promo-banner" id="showcase">
+      <div class="promo-top">
+        <div>
+          <div class="promo-badge" data-t="promoTag">SPLITSPACE IN ACTION • বাস্তব ব্যবহার</div>
+          <h2 style="font-family:'Outfit','Anek Bangla',sans-serif;font-size:clamp(24px,3.2vw,34px);font-weight:800;" data-t="promoH2">মেস, ফ্ল্যাট ও ফ্যামিলিতে যেভাবে ব্যবহার হচ্ছে</h2>
+        </div>
+        <a href="#download" class="btn-sm" data-t="promoBtn">আপনিও শুরু করুন →</a>
+      </div>
+
+      <div class="promo-grid">
+        <div class="user-story">
+          <div class="us-head">
+            <div class="us-av"><svg viewBox="0 0 40 40" width="42" height="42"><rect width="40" height="40" fill="#1E3A8A"/><circle cx="20" cy="15" r="7" fill="#FDBA74"/><path d="M12 13c1-6 15-6 16 0-2-3-14-3-16 0z" fill="#0F172A"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#3B82F6"/></svg></div>
+            <div class="us-meta"><strong data-t="u1n">ব্যাচেলর ফ্ল্যাট (৪ জন)</strong><span data-t="u1s">রুমমেট ও বাজার হিসাব</span></div>
+          </div>
+          <p class="us-quote" data-t="u1q">"আগে খাতায় বাজার আর বাসা ভাড়ার হিসাব রাখতে গিয়ে মাস শেষে ঝগড়া হতো। এখন ১ ক্লিকেই বিকাশ নম্বর কপি করে সব চুকিয়ে ফেলি।"</p>
+          <div class="us-chip">✓ <span data-t="u1c">মাসিক বিল ও বাজার অটো ভাগ</span></div>
+        </div>
+
+        <div class="user-story">
+          <div class="us-head">
+            <div class="us-av" style="border-color:#10B981;"><svg viewBox="0 0 40 40" width="42" height="42"><rect width="40" height="40" fill="#065F46"/><circle cx="20" cy="15" r="7" fill="#FED7AA"/><path d="M13 12c2-5 13-5 14 1-3-2-11-2-14-1z" fill="#1E293B"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#10B981"/></svg></div>
+            <div class="us-meta"><strong data-t="u2n">ইউনিভার্সিটি মেস গ্রুপ</strong><span data-t="u2s">চ্যাট + কাজের রুটিন</span></div>
+          </div>
+          <p class="us-quote" data-t="u2q">"ওয়াইফাই পাসওয়ার্ড চ্যাটে পিন করা থাকে, আর মাসের ১ তারিখ রিমাইন্ডার মেসেজ শিডিউল করে রাখায় কেউ আর ভুল করে না।"</p>
+          <div class="us-chip">✓ <span data-t="u2c">শিডিউলড মেসেজ ও টাস্ক রোটেশন</span></div>
+        </div>
+
+        <div class="user-story">
+          <div class="us-head">
+            <div class="us-av" style="border-color:#F59E0B;"><svg viewBox="0 0 40 40" width="42" height="42"><rect width="40" height="40" fill="#7C2D12"/><circle cx="20" cy="15" r="7" fill="#FDBA74"/><path d="M12 14c0-7 16-7 16 0-3-4-13-4-16 0z" fill="#090D16"/><path d="M7 38c1-8 7-12 13-12s12 4 13 12" fill="#F59E0B"/></svg></div>
+            <div class="us-meta"><strong data-t="u3n">ফ্যামিলি ও ট্যুর গ্রুপ</strong><span data-t="u3s">PDF রিপোর্ট ও @username</span></div>
+          </div>
+          <p class="us-quote" data-t="u3q">"ট্যুরের সব খরচ শেষে ১ ক্লিকে PDF রিপোর্ট ডাউনলোড করে গ্রুপে দিয়ে দিয়েছি—সবাই একসাথে স্বচ্ছ হিসাব দেখতে পেরেছে।"</p>
+          <div class="us-chip">✓ <span data-t="u3c">ব্র্যান্ডেড PDF ও ৫টি ভাষা</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Guide -->
+    <section class="install-panel" id="install">
+      <div>
+        <h2 style="font-family:'Outfit','Anek Bangla',sans-serif;font-size:28px;margin-bottom:10px;" data-t="instH">৩০ সেকেন্ডে ফোনে ইনস্টল করুন</h2>
+        <p style="color:#94A3B8;font-size:14.5px;margin-bottom:18px;" data-t="instP">SplitSpace বর্তমানে বেটা ভার্সনে আছে—নিচের ৩টি সহজ ধাপে যেকোনো অ্যান্ড্রয়েড ফোনে ইনস্টল করতে পারবেন।</p>
+        <a href="https://drive.google.com/file/d/1T4uljMSuY62oVV-SBohw0kFWQYJb8zEl/view?usp=drivesdk" target="_blank" class="btn-sm" style="display:inline-block;padding:12px 20px;" data-t="ctaMain">অ্যান্ড্রয়েড APK ডাউনলোড করুন</a>
+      </div>
+      <div class="step-list">
+        <div class="step-row"><div class="step-num">1</div><div><strong data-t="s1t">APK ফাইলটি ডাউনলোড করুন</strong><div style="font-size:13px;color:#94A3B8" data-t="s1d">ডাউনলোড বাটনে চাপ দিয়ে Google Drive থেকে SplitSpace APK সেভ করুন।</div></div></div>
+        <div class="step-row"><div class="step-num">2</div><div><strong data-t="s2t">Install পারমিশন দিন</strong><div style="font-size:13px;color:#94A3B8" data-t="s2d">ফাইলে ট্যাপ করে "Allow from this source" অন করে Install চাপুন।</div></div></div>
+        <div class="step-row"><div class="step-num">3</div><div><strong data-t="s3t">Play Protect এলে ভয় পাবেন না</strong><div style="font-size:13px;color:#94A3B8" data-t="s3d">"More details → Install anyway" চাপলেই অ্যাপ ইনস্টল হয়ে যাবে।</div></div></div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 SplitSpace</div>
+      <div class="f-links">
+        <a href="mailto:jahedulislamx1@gmail.com" class="support-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span data-t="supportBtn">Contact Support</span>
+        </a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const dict = {
+      bn: {
+        navFeat: "ফিচারসমূহ", navLive: "ব্যবহারের দৃশ্য", navInst: "ইনস্টল গাইড", navDl: "ডাউনলোড",
+        badge: "SPLITSPACE ANDROID v1.0 • সম্পূর্ণ ফ্রি ও বিজ্ঞাপনমুক্ত",
+        heroH1: "মেস ও ফ্ল্যাটের সব হিসাব ও চ্যাট—এক স্মার্ট স্পেসে।",
+        heroP: "নিখুঁত খরচ ভাগ, অটোমেটিক মাসিক বাসা ভাড়া-ওয়াইফাই বিল, কাজের রুটিন, গ্লোবাল @username চ্যাট ও ফোন অফ থাকলেও সার্ভার-শিডিউলড মেসেজ—সব এখন এক অ্যাপে।",
+        ctaMain: "অ্যান্ড্রয়েড APK ডাউনলোড করুন", ctaSec: "কিভাবে ইনস্টল করবেন?",
+        m1: "EN, বাংলা, ES, FR, AR (RTL)", m2: "কোনো বিজ্ঞাপন নেই", m3: "অটো বিল ও শিডিউলড চ্যাট",
+        bentoTag: "রুমমেট ও পরিবারের জন্য ডিজাইন করা", bentoH2: "প্রতিটি ফিচারের পেছনে বাস্তব সমাধান",
+        bentoP: "সাধারণ হিসাবের অ্যাপ নয়—টাকা, কাজ, পেআউট এবং রুমমেট চ্যাটের পূর্ণাঙ্গ সিস্টেম।",
+        c1t: "ইন্টিজার-নির্ভুল খরচ ভাগ ও সেটেলমেন্ট", c1d: "Equal, Custom বা Percentage (%) ভাগ—আংশিক পরিশোধ এবং ভুল সেটেলমেন্ট রিভার্স করার সুবিধাসহ।",
+        c2t: "দেশভিত্তিক ৩ডি পেআউট কার্ড", c2d: "দেশ সিলেক্ট করলেই bKash, Nagad, Rocket, UPI, Zelle, PayPal বা ব্যাংক অ্যাকাউন্ট কার্ড অটো সেট হয়।",
+        c3t: "অটো রিকারিং ও রিমাইন্ডার", c3d: "বাসা ভাড়া বা ওয়াইফাই বিল একবার সেট করলে প্রতি মাসে সার্ভার থেকে অটো যোগ হয় ও Quiet Hours মেনে তাগাদা দেয়।",
+        c4t: "গ্লোবাল চ্যাট ও শিডিউলড", c4d: "@username সার্চ, ৫০+ ইমোজি, পিন, বিলের কার্ড, নোটিফিকেশন এবং ফোন বন্ধ থাকলেও শিডিউলড মেসেজ।",
+        c5t: "PDF রিপোর্ট ও অ্যানালিটিক্স", c5d: "সাপ্তাহিক, মাসিক ও বাৎসরিক ক্যাশফ্লো চার্ট, ফেয়ারনেস মিটার ও ব্র্যান্ডেড PDF/CSV এক্সপোর্ট।",
+        c6t: "কাজের রুটিন, বাজার লিস্ট, অ্যাডমিন কন্ট্রোল ও নিরাপত্তা", c6d: "স্বয়ংক্রিয় কাজের পালা, ১-ক্লিকে বাজার থেকে খরচ, গ্রুপ অ্যাডমিন-কিক-ব্যান কন্ট্রোল, ৪-অঙ্কের পিন লক, ৫টি ভাষা ও ডার্ক/লাইট থিম।",
+        pb1: "✓ অটো টাস্ক রোটেশন", pb2: "✓ বাজার → খরচ কনভার্ট", pb3: "✓ Group Admin & Ban", pb4: "✓ 4-Digit App PIN Lock", pb5: "✓ EN / বাংলা / ES / FR / AR",
+        promoTag: "SPLITSPACE IN ACTION • বাস্তব ব্যবহার", promoH2: "মেস, ফ্ল্যাট ও ফ্যামিলিতে যেভাবে ব্যবহার হচ্ছে", promoBtn: "আপনিও শুরু করুন →",
+        u1n: "ব্যাচেলর ফ্ল্যাট (৪ জন)", u1s: "রুমমেট ও বাজার হিসাব", u1q: "\"আগে খাতায় বাজার আর বাসা ভাড়ার হিসাব রাখতে গিয়ে মাস শেষে ঝগড়া হতো। এখন ১ ক্লিকেই বিকাশ নম্বর কপি করে সব চুকিয়ে ফেলি।\"", u1c: "মাসিক বিল ও বাজার অটো ভাগ",
+        u2n: "ইউনিভার্সিটি মেস গ্রুপ", u2s: "চ্যাট + কাজের রুটিন", u2q: "\"ওয়াইফাই পাসওয়ার্ড চ্যাটে পিন করা থাকে, আর মাসের ১ তারিখ রিমাইন্ডার মেসেজ শিডিউল করে রাখায় কেউ আর ভুল করে না।\"", u2c: "শিডিউলড মেসেজ ও টাস্ক রোটেশন",
+        u3n: "ফ্যামিলি ও ট্যুর গ্রুপ", u3s: "PDF রিপোর্ট ও @username", u3q: "\"ট্যুরের সব খরচ শেষে ১ ক্লিকে PDF রিপোর্ট ডাউনলোড করে গ্রুপে দিয়ে দিয়েছি—সবাই একসাথে স্বচ্ছ হিসাব দেখতে পেরেছে।\"", u3c: "ব্র্যান্ডেড PDF ও ৫টি ভাষা",
+        instH: "৩০ সেকেন্ডে ফোনে ইনস্টল করুন", instP: "SplitSpace বর্তমানে বেটা ভার্সনে আছে—নিচের ৩টি সহজ ধাপে যেকোনো অ্যান্ড্রয়েড ফোনে ইনস্টল করতে পারবেন।",
+        s1t: "APK ফাইলটি ডাউনলোড করুন", s1d: "ডাউনলোড বাটনে চাপ দিয়ে Google Drive থেকে SplitSpace APK সেভ করুন।",
+        s2t: "Install পারমিশন দিন", s2d: "ফাইলে ট্যাপ করে \"Allow from this source\" অন করে Install চাপুন।",
+        s3t: "Play Protect এলে ভয় পাবেন না", s3d: "\"More details → Install anyway\" চাপলেই অ্যাপ ইনস্টল হয়ে যাবে।",
+        supportBtn: "Contact Support"
+      },
+      en: {
+        navFeat: "Features", navLive: "In Action", navInst: "Install Guide", navDl: "Download",
+        badge: "SPLITSPACE ANDROID v1.0 • 100% FREE & AD-FREE",
+        heroH1: "Shared Living, Bills & Chat — Reimagined.",
+        heroP: "Precision expense splitting, automated monthly rent & Wi-Fi, rotating chores, global @username chat, and server-scheduled messages that deliver even when your phone is off.",
+        ctaMain: "Download Android APK", ctaSec: "How to Install",
+        m1: "EN, বাংলা, ES, FR, AR (RTL)", m2: "Zero Ads Forever", m3: "Auto Bills & Scheduled Chat",
+        bentoTag: "ENGINEERED FOR REAL HOUSEHOLDS", bentoH2: "Built Around Every Shared-Living Headache",
+        bentoP: "Not just a split calculator—an end-to-end financial, chore, and messaging OS for flatmates & families.",
+        c1t: "Integer-Exact Splits & Settlements", c1d: "Equal, Custom, and % splits with partial settlements and instant correction reversals.",
+        c2t: "Worldwide 3D Payout Cards", c2d: "Adapts automatically by country—bKash, Nagad, Rocket, UPI, Zelle, PayPal & Bank.",
+        c3t: "Auto Recurring & Smart Reminders", c3d: "Set Rent or Wi-Fi once to auto-add monthly and send quiet-hour respectful nudges.",
+        c4t: "Global Chat & Free Scheduling", c4d: "@username discovery, 50+ reactions, bill cards, notifications & phone-off scheduled delivery.",
+        c5t: "Branded PDF Reports & Analytics", c5d: "Weekly, monthly & member breakdowns with smooth cashflow curves and CSV exports.",
+        c6t: "Chores, Bazar List, Admin Controls & Security", c6d: "Auto-rotating chores, 1-tap Bazar-to-Expense, Telegram-style Admin/Kick/Ban roles, 4-digit App PIN, 5 languages & Dark/Light mode.",
+        pb1: "✓ Auto Chore Rotation", pb2: "✓ Bazar → Expense", pb3: "✓ Group Admin & Ban", pb4: "✓ 4-Digit App PIN Lock", pb5: "✓ EN / বাংলা / ES / FR / AR",
+        promoTag: "SPLITSPACE IN ACTION • USE CASES", promoH2: "How Roommates & Families Use SplitSpace", promoBtn: "Get Started Free →",
+        u1n: "Shared Flat (4 Flatmates)", u1s: "Rent & Groceries Split", u1q: "\"We used to argue over messy notebooks at month-end. Now everyone sees exact shares and copies bKash/PayPal in one tap.\"", u1c: "Instant Settle & Payout Cards",
+        u2n: "Campus Mess & Hostel", u2s: "Chat + Chore Rotation", u2q: "\"Our Wi-Fi info stays pinned in chat, chores rotate automatically, and scheduled reminders fire on the 1st even offline.\"", u2c: "Phone-Off Scheduled Alerts",
+        u3n: "Family & Travel Squads", u3s: "PDF Reports & 5 Languages", u3q: "\"After our weekend trip, we exported one clean branded PDF report with every expense and settlement settled fairly.\"", u3c: "Branded PDF & 5 Languages",
+        instH: "Install on Android in 30 Seconds", instP: "SplitSpace is currently in public Android beta—follow 3 simple steps to install safely.",
+        s1t: "Download the APK", s1d: "Tap Download above to fetch the latest SplitSpace APK from Google Drive.",
+        s2t: "Allow Unknown Sources", s2d: "Tap the file, enable \"Allow from this source\" for your browser/Files, and hit Install.",
+        s3t: "If Play Protect Prompts", s3d: "Tap \"More details → Install anyway\" (standard for beta APKs outside Play Store).",
+        supportBtn: "Contact Support"
+      }
+    };
+
+    function setLang(l) {
+      document.body.classList.toggle('bn-mode', l === 'bn');
+      document.getElementById('btn-bn').classList.toggle('active', l === 'bn');
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (dict[l][k]) el.textContent = dict[l][k];
+      });
+    }
+
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('mousemove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    const st = document.getElementById('stage3d'), rig = document.getElementById('rig3d');
+    st.addEventListener('mousemove', e => {
+      const r = st.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 22;
+      const y = ((e.clientY - r.top) / r.height - 0.5) * -18;
+      rig.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+    st.addEventListener('mouseleave', () => { rig.style.transform = 'rotateY(-14deg) rotateX(6deg)'; });
+
+    const cv = document.getElementById('orbitalBg'), ctx = cv.getContext('2d');
+    let W, H, pts = [];
+    function resize() {
+      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+      pts = Array.from({ length: 70 }, (_, i) => ({
+        theta: Math.random() * Math.PI * 2,
+        phi: Math.acos(2 * Math.random() - 1),
+        r: 220 + Math.random() * 180,
+        sp: (0.001 + Math.random() * 0.002) * (i % 2 ? 1 : -1)
+      }));
+    }
+    window.addEventListener('resize', resize); resize();
+    let t = 0;
+    function anim() {
+      ctx.clearRect(0, 0, W, H);
+      t += 0.004;
+      const cx = W * 0.72, cy = H * 0.36;
+      pts.forEach(p => {
+        p.theta += p.sp;
+        const x = p.r * Math.sin(p.phi) * Math.cos(p.theta + t);
+        const y = p.r * Math.cos(p.phi) * 0.75;
+        const z = p.r * Math.sin(p.phi) * Math.sin(p.theta + t);
+        const scale = 500 / (500 + z);
+        const sx = cx + x * scale, sy = cy + y * scale;
+        const alpha = Math.max(0.06, Math.min(0.65, (scale - 0.5) * 0.9));
+        ctx.fillStyle = `rgba(96, 165, 250, ${alpha})`;
+        ctx.beginPath(); ctx.arc(sx, sy, 1.8 * scale, 0, Math.PI * 2); ctx.fill();
+      });
+      requestAnimationFrame(anim);
+    }
+    anim();
+    setLang('bn');
+  </script>
 </body>
 </html>
